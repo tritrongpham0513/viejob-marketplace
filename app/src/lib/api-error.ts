@@ -75,16 +75,20 @@ export interface ApiError {
 /** Fallback theo `code` của backend. */
 const MESSAGES_BY_CODE: Record<string, string> = {
   VALIDATION_FAILED: "Dữ liệu bạn nhập chưa hợp lệ. Vui lòng kiểm tra lại.",
-  INVALID_CREDENTIALS: "Email hoặc mật khẩu không chính xác. Vui lòng kiểm tra lại!",
+  INVALID_CREDENTIALS:
+    "Email hoặc mật khẩu không chính xác. Vui lòng kiểm tra lại!",
   UNAUTHORIZED: "Yêu cầu xác thực tài khoản để truy cập tính năng này.",
   FORBIDDEN: "Bạn không có quyền thực hiện thao tác này.",
   NOT_FOUND: "Không tìm thấy dữ liệu bạn yêu cầu.",
   CONFLICT: "Dữ liệu đã tồn tại hoặc xung đột với dữ liệu hiện có.",
-  EMAIL_ALREADY_EXISTS: "Email này đã được đăng ký. Vui lòng đăng nhập hoặc dùng email khác.",
+  EMAIL_ALREADY_EXISTS:
+    "Email này đã được đăng ký. Vui lòng đăng nhập hoặc dùng email khác.",
   USER_LOCKED: "Tài khoản của bạn đang bị khoá. Vui lòng liên hệ hỗ trợ.",
   USER_NOT_VERIFIED: "Vui lòng xác thực email của bạn trước khi tiếp tục.",
   RATE_LIMITED: "Bạn thao tác quá nhiều. Vui lòng thử lại sau ít phút.",
   BAD_REQUEST: "Yêu cầu không hợp lệ. Vui lòng kiểm tra lại thông tin.",
+  EMPLOYER_NOT_VERIFIED:
+    "Hồ sơ của bạn chưa được duyệt. Vui lòng hoàn thiện hồ sơ tổ chức để quản trị viên duyệt trước khi đăng tin.",
   INTERNAL_SERVER_ERROR: "Hệ thống đang gặp sự cố. Vui lòng thử lại sau.",
   SERVICE_UNAVAILABLE: "Dịch vụ tạm thời không khả dụng. Vui lòng thử lại sau.",
 };
@@ -109,8 +113,7 @@ const DEFAULT_MESSAGE =
   "Đã xảy ra lỗi không xác định. Vui lòng thử lại hoặc liên hệ hỗ trợ.";
 const NETWORK_MESSAGE =
   "Không thể kết nối máy chủ. Vui lòng kiểm tra kết nối mạng của bạn.";
-const TIMEOUT_MESSAGE =
-  "Yêu cầu quá thời gian chờ. Vui lòng thử lại sau.";
+const TIMEOUT_MESSAGE = "Yêu cầu quá thời gian chờ. Vui lòng thử lại sau.";
 
 // ============================================
 // TYPE GUARDS
@@ -153,7 +156,9 @@ const parseFieldErrors = (raw: unknown): FieldErrorDetail[] => {
     .map((item) => ({
       field: String(item.field),
       message:
-        typeof item.message === "string" ? item.message : "Dữ liệu không hợp lệ.",
+        typeof item.message === "string"
+          ? item.message
+          : "Dữ liệu không hợp lệ.",
     }));
 };
 

@@ -114,6 +114,9 @@ class JobServiceImplTest {
         employer = EmployerProfile.builder()
                 .userId(EMPLOYER_USER_ID)
                 .displayName("Quán Cà Phê Xinh")
+                // Hồ sơ đã được duyệt — mặc định cho các test về vòng đời tin.
+                // Test chặn đăng tin sẽ dựng lại hồ sơ chưa duyệt.
+                .isVerified(true)
                 .user(User.builder().id(EMPLOYER_USER_ID).email("employer@uniwork.vn").build())
                 .build();
     }
@@ -183,6 +186,92 @@ class JobServiceImplTest {
                 () -> jobService.create(validRequest(), EMPLOYER_USER_ID));
 
         assertEquals(HttpStatus.NOT_FOUND, ex.getStatus());
+    }
+
+    // ================================================================
+    // A2. ĐĂNG TIN — CHẶN KHI HỒ SƠ CHƯA ĐƯỢC DUYỆT (ADR 0007)
+    // ================================================================
+
+    @Test
+    @DisplayName("Đăng tin khi hồ sơ chưa được duyệt -> Ném 403 EMPLOYER_NOT_VERIFIED, không tạo tin")
+    void create_ThrowsForbidden_WhenEmployerNotVerified() {
+        EmployerProfile unverified = EmployerProfile.builder()
+                .userId(EMPLOYER_USER_ID)
+                .displayName("Quán Cà Phê Xinh")
+                .isVerified(false)
+                .submittedAt(LocalDateTime.now().minusHours(2))
+                .user(User.builder().id(EMPLOYER_USER_ID).email("employer@uniwork.vn").build())
+                .build();
+
+        when(employerProfileRepository.findById(EMPLOYER_USER_ID)).thenReturn(Optional.of(unverified));
+
+        AppException ex = assertThrows(AppException.class,
+                () -> jobService.create(validRequest(), EMPLOYER_USER_ID));
+
+        assertEquals(HttpStatus.FORBIDDEN, ex.getStatus());
+        assertEquals("EMPLOYER_NOT_VERIFIED", ex.getCode());
+        verify(jobPostRepository, never()).save(any());
+    }
+
+    @Test
+    @DisplayName("Đăng tin khi hồ sơ chưa gửi duyệt (submittedAt null) -> cũng bị chặn 403")
+    void create_ThrowsForbidden_WhenEmployerNeverSubmitted() {
+        EmployerProfile unsubmitted = EmployerProfile.builder()
+                .userId(EMPLOYER_USER_ID)
+                .displayName("Quán Cà Phê Xinh")
+                .isVerified(false)
+                .submittedAt(null)
+                .user(User.builder().id(EMPLOYER_USER_ID).email("employer@uniwork.vn").build())
+                .build();
+
+        when(employerProfileRepository.findById(EMPLOYER_USER_ID)).thenReturn(Optional.of(unsubmitted));
+
+        AppException ex = assertThrows(AppException.class,
+                () -> jobService.create(validRequest(), EMPLOYER_USER_ID));
+
+        assertEquals(HttpStatus.FORBIDDEN, ex.getStatus());
+        assertEquals("EMPLOYER_NOT_VERIFIED", ex.getCode());
+        verify(jobPostRepository, never()).save(any());
+    }
+
+    @Test
+    @DisplayName("Đăng tin khi hồ sơ đã được duyệt -> tạo tin ở trạng thái PENDING_REVIEW (vẫn phải duyệt nội dung tin)")
+    void create_Succeeds_WhenEmployerVerified_ButStillPendingReview() {
+        when(employerProfileRepository.findById(EMPLOYER_USER_ID)).thenReturn(Optional.of(employer));
+        when(jobCategoryRepository.findByCode("CAT01"))
+                .thenReturn(Optional.of(JobCategory.builder().id((short) 1).code("CAT01").name("Nhà hàng").build()));
+        when(jobPostRepository.save(any(JobPost.class))).thenAnswer(inv -> {
+            JobPost job = inv.getArgument(0);
+            job.setId(1L);
+            return job;
+        });
+
+        jobService.create(validRequest(), EMPLOYER_USER_ID);
+
+        verify(jobPostRepository).save(argThat(job -> "PENDING_REVIEW".equals(job.getStatus())));
+    }
+
+    @Test
+    @DisplayName("Sửa tin khi hồ sơ bị thu hồi xác minh -> vẫn thành công (chỉ chặn tạo tin mới)")
+    void update_Succeeds_WhenEmployerNotVerified() {
+        EmployerProfile unverified = EmployerProfile.builder()
+                .userId(EMPLOYER_USER_ID)
+                .displayName("Quán Cà Phê Xinh")
+                .isVerified(false)
+                .user(User.builder().id(EMPLOYER_USER_ID).email("employer@uniwork.vn").build())
+                .build();
+        JobPost job = jobWithStatus("OPEN");
+        job.setEmployer(unverified);
+
+        when(jobPostRepository.findBySlugAndDeletedAtIsNull(JOB_SLUG)).thenReturn(Optional.of(job));
+        when(jobCategoryRepository.findByCode("CAT01"))
+                .thenReturn(Optional.of(JobCategory.builder().id((short) 1).code("CAT01").name("Nhà hàng").build()));
+        when(jobPostRepository.save(any(JobPost.class))).thenAnswer(inv -> inv.getArgument(0));
+
+        var res = jobService.update(JOB_SLUG, validRequest(), EMPLOYER_USER_ID);
+
+        assertNotNull(res);
+        assertEquals("PENDING_REVIEW", res.getStatus());
     }
 
     // ================================================================

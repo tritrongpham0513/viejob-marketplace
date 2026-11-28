@@ -92,6 +92,25 @@ public class EmployerProfile {
     private Long verifiedBy;
 
     /**
+     * Thời điểm nhà tuyển dụng gửi hồ sơ để quản trị viên duyệt.
+     *
+     * <p>{@code null} = chưa gửi duyệt (hồ sơ mới tạo, chưa lưu lần nào).
+     * Khi hồ sơ bị từ chối rồi sửa lại, giá trị này được cập nhật lại — chỉ
+     * giữ lần gửi duyệt gần nhất.
+     */
+    @Column(name = "submitted_at")
+    private LocalDateTime submittedAt;
+
+    /**
+     * Lý do quản trị viên từ chối hoặc thu hồi xác minh.
+     *
+     * <p>Dùng chung cho cả hai trường hợp vì cùng một ý nghĩa: hồ sơ không
+     * còn được duyệt và nhà tuyển dụng cần biết phải sửa gì.
+     */
+    @Column(name = "rejected_reason", length = 500)
+    private String rejectedReason;
+
+    /**
      * Điểm trung bình đánh giá (1.00 – 5.00).
      * Được cập nhật trong tầng service (Java) sau mỗi lần đánh giá mới.
      */

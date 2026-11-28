@@ -3,6 +3,7 @@ package com.uniwork.service.impl;
 import com.uniwork.constant.JobStatuses;
 import com.uniwork.dto.request.UpdateEmployerProfileRequest;
 import com.uniwork.dto.request.UpdateStudentProfileRequest;
+import com.uniwork.dto.response.EmployerOwnProfileResponse;
 import com.uniwork.dto.response.EmployerProfileResponse;
 import com.uniwork.dto.response.PublicEmployerProfileResponse;
 import com.uniwork.dto.response.ReviewResponse;
@@ -25,6 +26,7 @@ import com.uniwork.repository.StudentJobPreferenceRepository;
 import com.uniwork.repository.StudentProfileRepository;
 import com.uniwork.repository.UserRepository;
 import com.uniwork.repository.WorkAssignmentRepository;
+import com.uniwork.service.EmployerVerificationService;
 import com.uniwork.service.FileStorageService;
 import com.uniwork.service.JobService;
 import com.uniwork.service.ProfileService;
@@ -32,12 +34,14 @@ import com.uniwork.service.ReviewService;
 import com.uniwork.service.WorkHistoryService;
 import com.uniwork.util.ApiErrors;
 import com.uniwork.util.DateTimeUtils;
+import com.uniwork.util.EmployerVerificationStatus;
 import com.uniwork.util.FileUrlValidator;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
@@ -61,6 +65,7 @@ public class ProfileServiceImpl implements ProfileService {
     private final ReviewService reviewService;
     private final WorkHistoryService workHistoryService;
     private final FileStorageService fileStorageService;
+    private final EmployerVerificationService employerVerificationService;
 
     // ------------------------------------------------------------------
     // SINH VIÊN
@@ -181,15 +186,15 @@ public class ProfileServiceImpl implements ProfileService {
 
     @Override
     @Transactional(readOnly = true)
-    public EmployerProfileResponse getEmployerProfile(Long userId) {
+    public EmployerOwnProfileResponse getEmployerProfile(Long userId) {
         EmployerProfile profile = employerProfileRepository.findById(userId)
                 .orElseThrow(() -> ApiErrors.notFound("Không tìm thấy hồ sơ nhà tuyển dụng."));
-        return toEmployerResponse(profile);
+        return toOwnEmployerResponse(profile);
     }
 
     @Override
     @Transactional
-    public EmployerProfileResponse updateEmployerProfile(Long userId, UpdateEmployerProfileRequest request) {
+    public EmployerOwnProfileResponse updateEmployerProfile(Long userId, UpdateEmployerProfileRequest request) {
         EmployerProfile profile = employerProfileRepository.findById(userId)
                 .orElseThrow(() -> ApiErrors.notFound("Không tìm thấy hồ sơ nhà tuyển dụng."));
 
@@ -227,10 +232,48 @@ public class ProfileServiceImpl implements ProfileService {
             profile.setProvinceId(resolveProvinceId(request.getProvinceId()));
         }
 
+        // Lưu hồ sơ = gửi duyệt (ADR 0007).
+        //
+        // Ngoại lệ: request chỉ đổi logo (mọi trường hồ sơ khác null) là cập
+        // nhật ảnh, không phải gửi duyệt — người dùng thay logo thì không
+        // phải chờ quản trị viên duyệt lại.
+        boolean onlyLogoChanged = isLogoOnlyUpdate(request);
+        boolean submitsForReview = !onlyLogoChanged
+                && !Boolean.TRUE.equals(profile.getIsVerified());
+
+        if (submitsForReview) {
+            // Gửi duyệt lần đầu hoặc gửi lại sau khi bị từ chối.
+            profile.setSubmittedAt(LocalDateTime.now());
+            profile.setRejectedReason(null);
+        }
+
         profile = employerProfileRepository.save(profile);
 
+        // Hồ sơ mới gửi duyệt (hoặc gửi lại) -> báo cho các quản trị viên.
+        if (submitsForReview) {
+            employerVerificationService.notifyAdminsAboutPendingProfile(profile);
+        }
+
         // Tên hiển thị đã được lưu trực tiếp vào hồ sơ (employer_profiles.display_name)
-        return toEmployerResponse(profile);
+        return toOwnEmployerResponse(profile);
+    }
+
+    /**
+     * Request chỉ đổi logo hay không — mọi trường hồ sơ khác đều null.
+     *
+     * <p>Logo được upload và lưu riêng (xem trang "Thông tin tổ chức") nên
+     * việc thay ảnh không được làm hồ sơ quay lại hàng đợi duyệt.
+     */
+    private static boolean isLogoOnlyUpdate(UpdateEmployerProfileRequest request) {
+        return request.getEmployerType() == null
+                && request.getDisplayName() == null
+                && request.getContactName() == null
+                && request.getContactPhone() == null
+                && request.getTaxCode() == null
+                && request.getDescription() == null
+                && request.getWebsite() == null
+                && request.getProvinceId() == null
+                && request.getAddress() == null;
     }
 
     @Override
@@ -356,6 +399,36 @@ public class ProfileServiceImpl implements ProfileService {
                 .provinceId(resolveProvinceCode(profile.getProvinceId()))
                 .address(Objects.requireNonNullElse(profile.getAddress(), ""))
                 .isVerified(Boolean.TRUE.equals(profile.getIsVerified()))
+                .avgRating(profile.getAvgRating() != null ? profile.getAvgRating().doubleValue() : 0.0)
+                .ratingCount(profile.getRatingCount() != null ? profile.getRatingCount() : 0)
+                .createdAt(DateTimeUtils.toIso(profile.getCreatedAt()))
+                .build();
+    }
+
+    /**
+     * Hồ sơ của chính nhà tuyển dụng — kèm thông tin quy trình duyệt.
+     *
+     * <p>Tách riêng khỏi {@link #toEmployerResponse} vì DTO công khai không
+     * được lộ trạng thái quy trình (lý do từ chối là thông tin nội bộ).
+     */
+    private EmployerOwnProfileResponse toOwnEmployerResponse(EmployerProfile profile) {
+        return EmployerOwnProfileResponse.builder()
+                .id(profile.getSlug())
+                .userId(profile.getUserId())
+                .employerType(profile.getEmployerType())
+                .displayName(Objects.requireNonNullElse(profile.getDisplayName(), ""))
+                .contactName(Objects.requireNonNullElse(profile.getContactName(), ""))
+                .contactPhone(Objects.requireNonNullElse(profile.getContactPhone(), ""))
+                .taxCode(profile.getTaxCode())
+                .description(Objects.requireNonNullElse(profile.getDescription(), ""))
+                .logoUrl(profile.getLogoUrl())
+                .website(profile.getWebsite())
+                .provinceId(resolveProvinceCode(profile.getProvinceId()))
+                .address(Objects.requireNonNullElse(profile.getAddress(), ""))
+                .isVerified(Boolean.TRUE.equals(profile.getIsVerified()))
+                .verificationStatus(EmployerVerificationStatus.of(profile).name())
+                .submittedAt(DateTimeUtils.toIso(profile.getSubmittedAt()))
+                .rejectedReason(profile.getRejectedReason())
                 .avgRating(profile.getAvgRating() != null ? profile.getAvgRating().doubleValue() : 0.0)
                 .ratingCount(profile.getRatingCount() != null ? profile.getRatingCount() : 0)
                 .createdAt(DateTimeUtils.toIso(profile.getCreatedAt()))

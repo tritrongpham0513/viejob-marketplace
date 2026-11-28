@@ -1,4 +1,5 @@
 import type {
+  AdminEmployer,
   AdminJob,
   AdminUser,
   AiFeatureStatus,
@@ -237,6 +238,61 @@ export const adminService = {
   removePosition(id: string): Promise<ApiResponse<JobPosition>> {
     return http.delete<ApiResponse<JobPosition>>(
       `/api/v1/admin/positions/${id}`
+    );
+  },
+
+  /**
+   * GET /api/v1/admin/employers — danh sách hồ sơ nhà tuyển dụng cần duyệt.
+   *
+   * @param status `PENDING | APPROVED | REJECTED | UNSUBMITTED | ALL`
+   */
+  listEmployers(params?: {
+    status?: string;
+    keyword?: string;
+  }): Promise<ApiResponse<AdminEmployer[]>> {
+    return http.get<ApiResponse<AdminEmployer[]>>("/api/v1/admin/employers", {
+      params,
+    });
+  },
+
+  /**
+   * GET /api/v1/admin/employers/{id} — chi tiết hồ sơ nhà tuyển dụng.
+   *
+   * @param id `users.id` của nhà tuyển dụng
+   */
+  employerDetail(id: number): Promise<ApiResponse<AdminEmployer>> {
+    return http.get<ApiResponse<AdminEmployer>>(
+      `/api/v1/admin/employers/${id}`
+    );
+  },
+
+  /**
+   * PATCH /api/v1/admin/employers/{id}/verify — duyệt / từ chối hồ sơ.
+   *
+   * <p>`REJECT` bắt buộc có `reason` — backend trả 400 nếu thiếu.
+   */
+  verifyEmployer(
+    id: number,
+    payload: { action: "APPROVE" | "REJECT"; reason?: string }
+  ): Promise<ApiResponse<AdminEmployer>> {
+    return http.patch<ApiResponse<AdminEmployer>, typeof payload>(
+      `/api/v1/admin/employers/${id}/verify`,
+      payload
+    );
+  },
+
+  /**
+   * PATCH /api/v1/admin/employers/{id}/revoke — thu hồi xác minh.
+   *
+   * <p>`reason` bắt buộc — backend trả 400 nếu thiếu.
+   */
+  revokeEmployer(
+    id: number,
+    payload: { reason: string }
+  ): Promise<ApiResponse<AdminEmployer>> {
+    return http.patch<ApiResponse<AdminEmployer>, typeof payload>(
+      `/api/v1/admin/employers/${id}/revoke`,
+      payload
     );
   },
 };

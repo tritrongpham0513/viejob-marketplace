@@ -37,6 +37,8 @@ import { invalidateByNotificationType } from "./invalidate";
  */
 const TOAST_TYPES: Record<string, "success" | "info"> = {
   REVIEW: "success",
+  /** Kết quả duyệt hồ sơ NTD là tin tốt (được duyệt) — dùng `success`. */
+  EMPLOYER_VERIFICATION: "success",
 };
 
 /** Thời lượng toast realtime (ms) — lâu hơn toast thông thường một chút. */

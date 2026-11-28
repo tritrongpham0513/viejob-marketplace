@@ -42,6 +42,18 @@ _Avoid_: profile, StudentProfile, hồ sơ ứng viên
 Thông tin nhà tuyển dụng công khai: tên hiển thị, logo, mô tả, địa chỉ, website, mã số thuế.
 _Avoid_: employer profile, hồ sơ công ty, tổ chức
 
+**Hồ sơ chờ duyệt**:
+Trạng thái của hồ sơ nhà tuyển dụng đã được gửi cho quản trị viên nhưng chưa có kết quả. Nhà tuyển dụng chưa được đăng tin tuyển dụng khi ở trạng thái này.
+_Avoid_: hồ sơ chờ xác minh, chờ duyệt hồ sơ, pending verification
+
+**Lý do từ chối**:
+Nội dung quản trị viên ghi lại khi từ chối hoặc thu hồi xác minh một hồ sơ nhà tuyển dụng. Được gửi tới nhà tuyển dụng và hiển thị trên hồ sơ của họ.
+_Avoid_: lý do từ chối tin, reject reason của tin
+
+**Thu hồi xác minh**:
+Quản trị viên gỡ xác minh của một nhà tuyển dụng đã được duyệt. Nhà tuyển dụng không được đăng tin mới, nhưng các tin đang chạy vẫn hiển thị vì sinh viên đã ứng tuyển.
+_Avoid_: thu hồi hồ sơ, hủy xác minh, revoke
+
 **Hồ sơ công khai**:
 Trang hồ sơ nhà tuyển dụng xem được bởi mọi khách, kể cả chưa đăng nhập.
 _Avoid_: trang nhà tuyển dụng, public profile

@@ -7,6 +7,7 @@ import com.uniwork.dto.response.AiReviewResponse;
 import com.uniwork.exception.AppException;
 import com.uniwork.exception.GlobalExceptionHandler;
 import com.uniwork.service.AdminService;
+import com.uniwork.service.EmployerVerificationService;
 import com.uniwork.service.JobService;
 import com.uniwork.service.ReviewService;
 import com.uniwork.service.WorkHistoryService;
@@ -51,6 +52,9 @@ class AdminAiReviewControllerTest {
     private AdminService adminService;
 
     @Mock
+    private EmployerVerificationService employerVerificationService;
+
+    @Mock
     private JobService jobService;
 
     @Mock
@@ -67,7 +71,8 @@ class AdminAiReviewControllerTest {
     @BeforeEach
     void setUp() {
         adminController = new AdminController(
-                adminService, jobService, reviewService, workHistoryService, aiReviewService);
+                adminService, employerVerificationService, jobService, reviewService,
+                workHistoryService, aiReviewService);
 
         mockMvc = MockMvcBuilders.standaloneSetup(adminController)
                 .setControllerAdvice(new GlobalExceptionHandler())

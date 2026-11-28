@@ -244,6 +244,14 @@ public class JobServiceImpl implements JobService {
         EmployerProfile employer = employerProfileRepository.findById(employerUserId)
                 .orElseThrow(() -> ApiErrors.notFound("Không tìm thấy hồ sơ nhà tuyển dụng."));
 
+        // Hồ sơ phải được quản trị viên duyệt trước khi được đăng tin
+        // (ADR 0007). Mã lỗi riêng để frontend hiện hướng dẫn cụ thể.
+        if (!Boolean.TRUE.equals(employer.getIsVerified())) {
+            throw ApiErrors.forbidden(
+                    "Hồ sơ của bạn chưa được duyệt. Vui lòng hoàn thiện hồ sơ để quản trị viên duyệt.",
+                    "EMPLOYER_NOT_VERIFIED");
+        }
+
         // Kiểm tra ảnh trước khi dựng entity: ảnh sai sở hữu là lỗi của
         // request, báo ra sớm thì nhà tuyển dụng biết ngay nguyên nhân.
         String previewImageUrl = resolvePreviewImageUrl(request.getPreviewImageUrl(), employerUserId);

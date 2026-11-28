@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link } from "react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import {
+  BadgeCheck,
   Bell,
   BellOff,
   Briefcase,
@@ -37,6 +38,7 @@ const TYPE_ICON: Record<NotificationType, typeof Bell> = {
   JOB: Briefcase,
   REVIEW: MessageSquareQuote,
   SYSTEM: Info,
+  EMPLOYER_VERIFICATION: BadgeCheck,
 };
 
 const formatRelative = (iso: string): string => {
@@ -71,9 +73,7 @@ export default function NotificationsPage() {
 
   const unreadCount = notifications.filter((n) => !n.isRead).length;
   const visible =
-    tab === "unread"
-      ? notifications.filter((n) => !n.isRead)
-      : notifications;
+    tab === "unread" ? notifications.filter((n) => !n.isRead) : notifications;
 
   /**
    * Mở một thông báo.
@@ -109,7 +109,6 @@ export default function NotificationsPage() {
         )
       }
     >
-
       <Tabs
         value={tab}
         onValueChange={(value) => setTab(value as "all" | "unread")}
@@ -172,7 +171,12 @@ export default function NotificationsPage() {
                 : "Thông báo về đơn ứng tuyển và tin tuyển dụng sẽ hiển thị tại đây."
             }
             action={
-              <Button variant="outline" size="sm" nativeButton={false} render={<Link to="/jobs" />}>
+              <Button
+                variant="outline"
+                size="sm"
+                nativeButton={false}
+                render={<Link to="/jobs" />}
+              >
                 Tìm việc làm
               </Button>
             }

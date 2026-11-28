@@ -1,6 +1,6 @@
 package com.uniwork.service;
 
-import com.uniwork.dto.response.EmployerProfileResponse;
+import com.uniwork.dto.response.EmployerOwnProfileResponse;
 import com.uniwork.dto.response.StudentProfileResponse;
 import com.uniwork.entity.EmployerProfile;
 import com.uniwork.entity.StudentProfile;
@@ -59,6 +59,8 @@ class ProfileServiceImplTest {
     private WorkHistoryService workHistoryService;
     @Mock
     private FileStorageService fileStorageService;
+    @Mock
+    private EmployerVerificationService employerVerificationService;
 
     @InjectMocks
     private ProfileServiceImpl profileService;
@@ -102,7 +104,7 @@ class ProfileServiceImplTest {
 
         when(employerProfileRepository.findById(20L)).thenReturn(Optional.of(entity));
 
-        EmployerProfileResponse res = profileService.getEmployerProfile(20L);
+        EmployerOwnProfileResponse res = profileService.getEmployerProfile(20L);
 
         assertEquals("", res.getContactName());
         assertEquals("", res.getContactPhone());
@@ -110,5 +112,9 @@ class ProfileServiceImplTest {
         assertEquals("", res.getAddress());
         assertNull(res.getLogoUrl());
         assertNull(res.getWebsite());
+        // Chưa gửi duyệt -> trạng thái quy trình là UNSUBMITTED.
+        assertEquals("UNSUBMITTED", res.getVerificationStatus());
+        assertNull(res.getSubmittedAt());
+        assertNull(res.getRejectedReason());
     }
 }

@@ -79,6 +79,11 @@ import {
   type SalaryType,
   type WorkMode,
 } from "@/features/shared/types";
+import { useEmployerProfile } from "@/features/profile/hooks";
+import {
+  deriveVerificationStatus,
+  verificationHint,
+} from "@/features/shared/lib/employer-verification";
 import { PATHS } from "@/config/paths";
 import { todayIso } from "@/lib/date";
 import { showApiError, toast } from "@/lib/toast";
@@ -193,6 +198,22 @@ export default function EmployerJobFormPage() {
   const updateJob = useUpdateJob();
   const uploadFile = useUploadFile();
 
+  /**
+   * Hồ sơ nhà tuyển dụng — cần để biết đã được duyệt chưa (ADR 0007).
+   *
+   * <p>Chỉ chặn **tạo tin mới**. Sửa tin cũ vẫn được phép để nhà tuyển dụng
+   * không bị mất quyền quản lý các tin đã đăng khi xác minh bị thu hồi.
+   */
+  const { data: employerProfile } = useEmployerProfile();
+  const verificationStatus = employerProfile
+    ? deriveVerificationStatus({
+        isVerified: employerProfile.isVerified,
+        submittedAt: employerProfile.submittedAt,
+        rejectedReason: employerProfile.rejectedReason,
+      })
+    : null;
+  const isBlockedFromPosting = !isEdit && verificationStatus !== "APPROVED";
+
   /** Ảnh preview đang chờ xác nhận của người dùng trước khi gửi tin. */
   const [pendingImageConfirm, setPendingImageConfirm] = useState(false);
 
@@ -289,6 +310,18 @@ export default function EmployerJobFormPage() {
   };
 
   const handleSubmit = async () => {
+    // Chưa được duyệt hồ sơ thì không cho tạo tin mới (ADR 0007).
+    // Backend cũng chặn (403 `EMPLOYER_NOT_VERIFIED`) — chặn ở đây để người
+    // dùng hiểu ngay từ đầu thay vì điền xong mới báo lỗi.
+    if (isBlockedFromPosting) {
+      toast.warning("Hồ sơ của bạn chưa được duyệt.", {
+        description:
+          verificationHint(verificationStatus ?? "UNSUBMITTED") ??
+          "Vui lòng hoàn thiện hồ sơ tổ chức để quản trị viên duyệt.",
+      });
+      return;
+    }
+
     if (missing.length > 0) {
       toast.warning("Vui lòng bổ sung đầy đủ thông tin trước khi gửi.", {
         description: `Còn thiếu: ${missing.join(", ")}.`,
@@ -1473,7 +1506,10 @@ export default function EmployerJobFormPage() {
                 <ArrowRight className="size-4" />
               </Button>
             ) : (
-              <Button onClick={handleSubmit} disabled={isPending}>
+              <Button
+                onClick={handleSubmit}
+                disabled={isPending || isBlockedFromPosting}
+              >
                 <Send className="size-4" />
                 {isPending
                   ? "Đang gửi..."
@@ -1488,6 +1524,30 @@ export default function EmployerJobFormPage() {
         {/* CỘT PHẢI — TÓM TẮT */}
         <div>
           <div className="space-y-4 lg:sticky lg:top-20">
+            {/* HỒ SƠ CHƯA ĐƯỢC DUYỆT — chặn đăng tin mới (ADR 0007) */}
+            {isBlockedFromPosting && (
+              <Alert className="border-amber-500/40 bg-amber-500/[0.07]">
+                <AlertTriangle className="size-4 shrink-0 text-amber-600 dark:text-amber-400" />
+                <AlertDescription className="space-y-2 text-xs text-muted-foreground">
+                  <p className="font-semibold text-foreground">
+                    Hồ sơ của bạn chưa được duyệt
+                  </p>
+                  <p>
+                    {verificationHint(verificationStatus ?? "UNSUBMITTED") ??
+                      "Vui lòng hoàn thiện hồ sơ tổ chức để quản trị viên duyệt."}
+                  </p>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    nativeButton={false}
+                    render={<Link to={PATHS.EMPLOYER.ORGANIZATION} />}
+                  >
+                    Đi tới thông tin tổ chức
+                  </Button>
+                </AlertDescription>
+              </Alert>
+            )}
+
             <Card className="border-border/60">
               <CardHeader>
                 <CardTitle className="font-heading text-base">

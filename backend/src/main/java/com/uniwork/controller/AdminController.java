@@ -3,9 +3,12 @@ package com.uniwork.controller;
 import com.uniwork.constant.ApiEndpoints;
 import com.uniwork.dto.request.AdminUpdateUserRequest;
 import com.uniwork.dto.request.CategoryUpsertRequest;
+import com.uniwork.dto.request.EmployerRevokeRequest;
+import com.uniwork.dto.request.EmployerVerifyRequest;
 import com.uniwork.dto.request.PositionUpsertRequest;
 import com.uniwork.dto.request.JobReviewRequest;
 import com.uniwork.dto.response.AdminDashboardResponse;
+import com.uniwork.dto.response.AdminEmployerResponse;
 import com.uniwork.dto.response.AdminJobResponse;
 import com.uniwork.dto.response.AdminUserResponse;
 import com.uniwork.dto.response.ApiResponse;
@@ -18,6 +21,7 @@ import com.uniwork.dto.response.WorkHistoryResponse;
 import com.uniwork.entity.User;
 import com.uniwork.security.CurrentUser;
 import com.uniwork.service.AdminService;
+import com.uniwork.service.EmployerVerificationService;
 import com.uniwork.service.JobService;
 import com.uniwork.service.ReviewService;
 import com.uniwork.service.WorkHistoryService;
@@ -67,6 +71,7 @@ import java.util.List;
 public class AdminController {
 
     private final AdminService adminService;
+    private final EmployerVerificationService employerVerificationService;
     private final JobService jobService;
     private final ReviewService reviewService;
     private final WorkHistoryService workHistoryService;
@@ -248,6 +253,60 @@ public class AdminController {
     public ResponseEntity<ApiResponse<AiStatusResponse>> aiStatus() {
         return ResponseEntity.ok(ApiResponse.success(
                 "Lấy trạng thái tính năng AI thành công", aiReviewService.status()));
+    }
+
+    // ------------------------------------------------------------------
+    // NHÀ TUYỂN DỤNG (QUY TRÌNH DUYỆT HỒ SƠ)
+    // ------------------------------------------------------------------
+
+    @GetMapping("/employers")
+    @Operation(summary = "Danh sách hồ sơ nhà tuyển dụng (lọc theo trạng thái duyệt)")
+    public ResponseEntity<ApiResponse<List<AdminEmployerResponse>>> listEmployers(
+            @RequestParam(required = false) String status,
+            @RequestParam(required = false) String keyword) {
+
+        return ResponseEntity.ok(ApiResponse.success(
+                "Lấy danh sách nhà tuyển dụng thành công",
+                employerVerificationService.list(status, keyword)));
+    }
+
+    @GetMapping("/employers/{id}")
+    @Operation(summary = "Chi tiết hồ sơ nhà tuyển dụng")
+    public ResponseEntity<ApiResponse<AdminEmployerResponse>> employerDetail(
+            @PathVariable("id") Long id) {
+
+        return ResponseEntity.ok(ApiResponse.success(
+                "Lấy chi tiết nhà tuyển dụng thành công",
+                employerVerificationService.detail(id)));
+    }
+
+    @PatchMapping("/employers/{id}/verify")
+    @Operation(summary = "Duyệt / từ chối hồ sơ nhà tuyển dụng")
+    public ResponseEntity<ApiResponse<AdminEmployerResponse>> verifyEmployer(
+            @PathVariable("id") Long id,
+            @RequestBody EmployerVerifyRequest request,
+            @CurrentUser User admin) {
+
+        AdminEmployerResponse result = employerVerificationService.verify(id, admin.getId(), request);
+        String message = EmployerVerifyRequest.ACTION_APPROVE.equalsIgnoreCase(request.getAction())
+                ? "Đã duyệt hồ sơ nhà tuyển dụng."
+                : "Đã từ chối hồ sơ nhà tuyển dụng.";
+
+        return ResponseEntity.ok(ApiResponse.success(message, result));
+    }
+
+    @PatchMapping("/employers/{id}/revoke")
+    @Operation(summary = "Thu hồi xác minh nhà tuyển dụng")
+    public ResponseEntity<ApiResponse<AdminEmployerResponse>> revokeEmployer(
+            @PathVariable("id") Long id,
+            @RequestBody EmployerRevokeRequest request,
+            @CurrentUser User admin) {
+
+        return ResponseEntity.ok(ApiResponse.success(
+                "Đã thu hồi xác minh nhà tuyển dụng.",
+                employerVerificationService.revoke(
+                        id, admin.getId(),
+                        request != null ? request.getReason() : null)));
     }
 
     // ------------------------------------------------------------------

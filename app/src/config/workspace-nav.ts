@@ -135,6 +135,12 @@ export const WORKSPACE_NAV: Record<RoleType, WorkspaceNavConfig> = {
         icon: Briefcase,
       },
       {
+        id: "admin-employers",
+        label: "Nhà tuyển dụng",
+        to: PATHS.ADMIN.EMPLOYERS,
+        icon: UserCheck,
+      },
+      {
         id: "admin-categories",
         label: "Danh mục",
         to: PATHS.ADMIN.CATEGORIES,

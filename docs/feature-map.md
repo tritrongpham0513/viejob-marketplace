@@ -79,18 +79,19 @@ Mỗi tin tuyển dụng có nhiều nhất một ảnh preview (`previewImageUr
 
 Cung cấp bởi `WorkspaceLayout` + `RequireRole(["EMPLOYER"])`.
 
-| Tính năng                    | Mô tả                                                 | Route                           | Page                                    |
-| ---------------------------- | ----------------------------------------------------- | ------------------------------- | --------------------------------------- |
-| Tổng quan                    | Thống kê tin, đơn ứng tuyển đến                       | `/employer`                     | `pages/employer/index.tsx`              |
-| **Danh sách tin tuyển dụng** | Trạng thái: chờ duyệt, đang mở, đã đóng               | `/employer/jobs`                | `pages/employer/jobs.tsx`               |
-| **Đăng tin tuyển dụng**      | Form tạo tin: mô tả, yêu cầu, lịch ca, mức lương      | `/employer/jobs/new`            | `pages/employer/job-form.tsx`           |
-| Sửa tin tuyển dụng           | Cùng form, nạp sẵn dữ liệu cũ                         | `/employer/jobs/:id/edit`       | `pages/employer/job-form.tsx`           |
-| **Danh sách đơn ứng tuyển**  | Các đơn ứng tuyển về tin của nhà tuyển dụng           | `/employer/applications`        | `pages/employer/applications.tsx`       |
-| Chi tiết đơn ứng tuyển       | Đơn + CV + dòng thời gian + trao đổi                  | `/employer/applications/:id`    | `pages/employer/application-detail.tsx` |
-| Xem CV                       | Route riêng vì CV là tài liệu dài cần không gian rộng | `/employer/applications/:id/cv` | `pages/employer/application-cv.tsx`     |
-| **Hồ sơ nhà tuyển dụng**     | Tên hiển thị, logo, mô tả, địa chỉ, website           | `/employer/organization`        | `pages/employer/organization.tsx`       |
-| **Đánh giá**                 | Các đánh giá sinh viên đã gửi cho nhà tuyển dụng      | `/employer/reviews`             | `pages/employer/reviews.tsx`            |
-| **Trung tâm thông báo**      | Tin được duyệt, có đơn ứng tuyển mới                  | `/notifications`                | `pages/notifications/index.tsx`         |
+| Tính năng                     | Mô tả                                                                           | Route                           | Page                                        |
+| ----------------------------- | ------------------------------------------------------------------------------- | ------------------------------- | ------------------------------------------- |
+| Tổng quan                     | Thống kê tin, đơn ứng tuyển đến                                                 | `/employer`                     | `pages/employer/index.tsx`                  |
+| **Danh sách tin tuyển dụng**  | Trạng thái: chờ duyệt, đang mở, đã đóng                                         | `/employer/jobs`                | `pages/employer/jobs.tsx`                   |
+| **Đăng tin tuyển dụng**       | Form tạo tin: mô tả, yêu cầu, lịch ca, mức lương                                | `/employer/jobs/new`            | `pages/employer/job-form.tsx`               |
+| Sửa tin tuyển dụng            | Cùng form, nạp sẵn dữ liệu cũ                                                   | `/employer/jobs/:id/edit`       | `pages/employer/job-form.tsx`               |
+| **Danh sách đơn ứng tuyển**   | Các đơn ứng tuyển về tin của nhà tuyển dụng                                     | `/employer/applications`        | `pages/employer/applications.tsx`           |
+| Chi tiết đơn ứng tuyển        | Đơn + CV + dòng thời gian + trao đổi                                            | `/employer/applications/:id`    | `pages/employer/application-detail.tsx`     |
+| Xem CV                        | Route riêng vì CV là tài liệu dài cần không gian rộng                           | `/employer/applications/:id/cv` | `pages/employer/application-cv.tsx`         |
+| **Hồ sơ nhà tuyển dụng**      | Tên hiển thị, logo, mô tả, địa chỉ, website                                     | `/employer/organization`        | `pages/employer/organization.tsx`           |
+| Banner trạng thái duyệt hồ sơ | 4 trạng thái: chưa gửi duyệt / chờ duyệt / bị từ chối (kèm lý do) / đã xác minh | `/employer/organization`        | `components/shared/verification-banner.tsx` |
+| **Đánh giá**                  | Các đánh giá sinh viên đã gửi cho nhà tuyển dụng                                | `/employer/reviews`             | `pages/employer/reviews.tsx`                |
+| **Trung tâm thông báo**       | Tin được duyệt, có đơn ứng tuyển mới                                            | `/notifications`                | `pages/notifications/index.tsx`             |
 
 **Tính năng nằm trong trang, không có route riêng**:
 
@@ -106,13 +107,15 @@ Cung cấp bởi `WorkspaceLayout` + `RequireRole(["EMPLOYER"])`.
 
 Cung cấp bởi `WorkspaceLayout` + `RequireRole(["ADMIN"])`.
 
-| Tính năng                | Mô tả                                                | Route               | Page                         |
-| ------------------------ | ---------------------------------------------------- | ------------------- | ---------------------------- |
-| Tổng quan                | Số liệu toàn hệ thống                                | `/admin`            | `pages/admin/index.tsx`      |
-| **Duyệt tin tuyển dụng** | Danh sách chờ duyệt, duyệt / từ chối kèm lý do       | `/admin/jobs`       | `pages/admin/jobs.tsx`       |
-| **Quản lý nhóm việc**    | CRUD nhóm việc và vị trí công việc                   | `/admin/categories` | `pages/admin/categories.tsx` |
-| **Quản lý tài khoản**    | Danh sách sinh viên / nhà tuyển dụng, khoá tài khoản | `/admin/users`      | `pages/admin/users.tsx`      |
-| **Thống kê đánh giá**    | Danh sách đánh giá, lọc theo điểm                    | `/admin/reviews`    | `pages/admin/reviews.tsx`    |
+| Tính năng                      | Mô tả                                                            | Route                  | Page                               |
+| ------------------------------ | ---------------------------------------------------------------- | ---------------------- | ---------------------------------- |
+| Tổng quan                      | Số liệu toàn hệ thống                                            | `/admin`               | `pages/admin/index.tsx`            |
+| **Duyệt tin tuyển dụng**       | Danh sách chờ duyệt, duyệt / từ chối kèm lý do                   | `/admin/jobs`          | `pages/admin/jobs.tsx`             |
+| **Duyệt hồ sơ nhà tuyển dụng** | Lọc theo trạng thái duyệt, duyệt / từ chối / thu hồi xác minh    | `/admin/employers`     | `pages/admin/employers/index.tsx`  |
+| Chi tiết hồ sơ nhà tuyển dụng  | Chỉ hiện hồ sơ + quy trình duyệt (không xem tin / đơn ứng tuyển) | `/admin/employers/:id` | `pages/admin/employers/detail.tsx` |
+| **Quản lý nhóm việc**          | CRUD nhóm việc và vị trí công việc                               | `/admin/categories`    | `pages/admin/categories.tsx`       |
+| **Quản lý tài khoản**          | Danh sách sinh viên / nhà tuyển dụng, khoá tài khoản             | `/admin/users`         | `pages/admin/users.tsx`            |
+| **Thống kê đánh giá**          | Danh sách đánh giá, lọc theo điểm                                | `/admin/reviews`       | `pages/admin/reviews.tsx`          |
 
 **Tính năng nằm trong trang, không có route riêng**:
 
@@ -125,10 +128,14 @@ Cung cấp bởi `WorkspaceLayout` + `RequireRole(["ADMIN"])`.
 
 **Endpoint riêng cho quản trị viên**:
 
-| Endpoint                                 | Mô tả                                                      |
-| ---------------------------------------- | ---------------------------------------------------------- |
-| `POST /api/v1/admin/jobs/{id}/ai-review` | Kiểm tra thủ công một tin tuyển dụng bằng AI (1 lượt AI)   |
-| `GET /api/v1/admin/ai/status`            | Tính năng AI có đang bật không (thiếu khoá API thì ẩn nút) |
+| Endpoint                                    | Mô tả                                                      |
+| ------------------------------------------- | ---------------------------------------------------------- |
+| `POST /api/v1/admin/jobs/{id}/ai-review`    | Kiểm tra thủ công một tin tuyển dụng bằng AI (1 lượt AI)   |
+| `GET /api/v1/admin/ai/status`               | Tính năng AI có đang bật không (thiếu khoá API thì ẩn nút) |
+| `GET /api/v1/admin/employers`               | Danh sách hồ sơ NTD (`?status=&keyword=`)                  |
+| `GET /api/v1/admin/employers/{id}`          | Chi tiết hồ sơ NTD (`id` = `users.id`)                     |
+| `PATCH /api/v1/admin/employers/{id}/verify` | Duyệt / từ chối hồ sơ (`REJECT` bắt buộc có `reason`)      |
+| `PATCH /api/v1/admin/employers/{id}/revoke` | Thu hồi xác minh (bắt buộc có `reason`)                    |
 
 ---
 

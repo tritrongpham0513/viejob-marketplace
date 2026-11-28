@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type {
+  AdminEmployer,
   AdminJob,
   AdminUser,
   AiFeatureStatus,
@@ -291,8 +292,75 @@ export const useDeletePosition = () => {
   });
 };
 
+/**
+ * Danh sách hồ sơ nhà tuyển dụng trong màn hình duyệt (ADR 0007).
+ *
+ * @param status `PENDING | APPROVED | REJECTED | UNSUBMITTED | ALL`
+ */
+export const useAdminEmployers = (status?: string, keyword?: string) =>
+  useQuery({
+    queryKey: ADMIN_KEYS.employers(status, keyword),
+    queryFn: async (): Promise<AdminEmployer[]> => {
+      const response = await adminService.listEmployers({ status, keyword });
+      return response.data;
+    },
+  });
+
+/** Chi tiết 1 hồ sơ nhà tuyển dụng */
+export const useAdminEmployerDetail = (id: number | undefined) =>
+  useQuery({
+    queryKey: ADMIN_KEYS.employerDetail(id ?? 0),
+    queryFn: async (): Promise<AdminEmployer> => {
+      const response = await adminService.employerDetail(id ?? 0);
+      return response.data;
+    },
+    enabled: id !== undefined,
+  });
+
+/** Duyệt / từ chối hồ sơ nhà tuyển dụng */
+export const useVerifyEmployer = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async ({
+      id,
+      action,
+      reason,
+    }: {
+      id: number;
+      action: "APPROVE" | "REJECT";
+      reason?: string;
+    }) => {
+      const response = await adminService.verifyEmployer(id, {
+        action,
+        reason,
+      });
+      return response.data;
+    },
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: ADMIN_KEYS.all });
+    },
+  });
+};
+
+/** Thu hồi xác minh nhà tuyển dụng */
+export const useRevokeEmployer = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async ({ id, reason }: { id: number; reason: string }) => {
+      const response = await adminService.revokeEmployer(id, { reason });
+      return response.data;
+    },
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: ADMIN_KEYS.all });
+    },
+  });
+};
+
 export type {
   AdminDashboardStats,
+  AdminEmployer,
   AdminJob,
   AdminUser,
   AiFeatureStatus,

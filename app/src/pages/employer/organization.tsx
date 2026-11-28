@@ -10,7 +10,6 @@ import {
   Users,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
 import {
   Card,
   CardContent,
@@ -37,6 +36,7 @@ import {
 import { DashboardLayout } from "@/components/layout/dashboard-layout";
 import { RatingStars } from "@/components/shared/rating-stars";
 import { ErrorState } from "@/components/shared/empty-state";
+import { VerificationBanner } from "@/components/shared/verification-banner";
 import {
   useEmployerProfile,
   useUpdateEmployerProfile,
@@ -480,43 +480,41 @@ export default function EmployerOrganizationPage() {
               <CardTitle className="font-heading text-base">
                 Trạng thái xác minh
               </CardTitle>
+              <CardDescription>
+                Hồ sơ phải được quản trị viên duyệt trước khi bạn đăng được tin
+                tuyển dụng.
+              </CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
+              <VerificationBanner
+                isVerified={form.isVerified}
+                submittedAt={form.submittedAt}
+                rejectedReason={form.rejectedReason}
+                status={form.verificationStatus}
+              />
+
               {form.isVerified ? (
-                <div className="flex items-center gap-3 rounded-lg border border-primary/30 bg-primary/5 p-3">
-                  <BadgeCheck className="size-5 shrink-0 text-primary" />
-                  <div>
-                    <p className="text-sm font-semibold text-foreground">
-                      Đã xác minh
-                    </p>
-                    <p className="text-xs text-muted-foreground">
-                      Hồ sơ của bạn đã được quản trị viên kiểm tra.
-                    </p>
-                  </div>
-                </div>
+                <p className="text-xs text-muted-foreground">
+                  Dấu xác minh hiển thị trên mọi tin tuyển dụng của bạn.
+                </p>
               ) : (
-                <div className="space-y-3">
-                  <Badge variant="secondary" className="gap-1">
-                    Chờ xác minh
-                  </Badge>
-                  <ol className="space-y-2.5 text-sm">
-                    {[
-                      "Điền đầy đủ thông tin doanh nghiệp bên trái",
-                      "Chờ quản trị viên kiểm tra MST và hồ sơ",
-                      "Dấu xác minh hiển thị trên mọi tin tuyển dụng",
-                    ].map((step, index) => (
-                      <li
-                        key={step}
-                        className="flex gap-2.5 text-muted-foreground"
-                      >
-                        <span className="flex size-5 shrink-0 items-center justify-center rounded-full bg-primary/10 text-[10px] font-bold text-primary">
-                          {index + 1}
-                        </span>
-                        {step}
-                      </li>
-                    ))}
-                  </ol>
-                </div>
+                <ol className="space-y-2.5 text-sm">
+                  {[
+                    "Điền đầy đủ thông tin doanh nghiệp bên trái",
+                    "Bấm “Lưu thay đổi” để gửi hồ sơ cho quản trị viên",
+                    "Chờ quản trị viên kiểm tra MST và hồ sơ",
+                  ].map((step, index) => (
+                    <li
+                      key={step}
+                      className="flex gap-2.5 text-muted-foreground"
+                    >
+                      <span className="flex size-5 shrink-0 items-center justify-center rounded-full bg-primary/10 text-[10px] font-bold text-primary">
+                        {index + 1}
+                      </span>
+                      {step}
+                    </li>
+                  ))}
+                </ol>
               )}
             </CardContent>
           </Card>

@@ -223,6 +223,24 @@ describe("api-error utilities", () => {
         const normalized = normalizeApiError(error);
         expect(normalized.message).toBeDefined();
       });
+
+      it("should map EMPLOYER_NOT_VERIFIED to a Vietnamese message", () => {
+        const error = {
+          response: {
+            status: 403,
+            data: {
+              timestamp: "2026-01-15T10:00:00Z",
+              status: 403,
+              code: "EMPLOYER_NOT_VERIFIED",
+              message: "",
+            },
+          },
+        };
+        const normalized = normalizeApiError(error);
+        expect(normalized.kind).toBe("forbidden");
+        expect(normalized.code).toBe("EMPLOYER_NOT_VERIFIED");
+        expect(normalized.message).toContain("chưa được duyệt");
+      });
     });
 
     describe("idempotency", () => {

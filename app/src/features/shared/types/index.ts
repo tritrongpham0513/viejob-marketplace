@@ -73,7 +73,12 @@ export type DayOfWeek = 1 | 2 | 3 | 4 | 5 | 6 | 7;
 export type ReviewTargetType = "EMPLOYER" | "STUDENT";
 
 export type NotificationType =
-  "APPLICATION" | "APPLICATION_STATUS" | "JOB" | "REVIEW" | "SYSTEM";
+  | "APPLICATION"
+  | "APPLICATION_STATUS"
+  | "JOB"
+  | "REVIEW"
+  | "SYSTEM"
+  | "EMPLOYER_VERIFICATION";
 
 // ============================================
 // MASTER DATA
@@ -287,6 +292,22 @@ export interface EmployerSummary {
   verified: boolean;
 }
 
+/**
+ * Trạng thái quy trình duyệt hồ sơ nhà tuyển dụng (ADR 0007).
+ *
+ * <p>Backend **không** lưu trạng thái này thành cột enum — nó suy ra từ
+ * `(isVerified, submittedAt, rejectedReason)`:
+ *
+ * <ul>
+ *   <li>`UNSUBMITTED` — chưa gửi duyệt</li>
+ *   <li>`PENDING` — đã gửi, chờ quản trị viên</li>
+ *   <li>`REJECTED` — bị từ chối (có lý do)</li>
+ *   <li>`APPROVED` — đã xác minh</li>
+ * </ul>
+ */
+export type EmployerVerificationStatus =
+  "UNSUBMITTED" | "PENDING" | "REJECTED" | "APPROVED";
+
 /** Hồ sơ nhà tuyển dụng — mirror `EmployerProfile` */
 export interface EmployerProfile {
   id: string;
@@ -305,6 +326,30 @@ export interface EmployerProfile {
   avgRating: number;
   ratingCount: number;
   createdAt: string;
+  /**
+   * Thời điểm gửi hồ sơ duyệt (ISO-8601) — `null` nghĩa là chưa gửi.
+   *
+   * <p>Chỉ có ở API "hồ sơ của tôi", API công khai không trả.
+   */
+  submittedAt?: string | null;
+  /** Lý do bị từ chối — chỉ có ở API "hồ sơ của tôi". */
+  rejectedReason?: string | null;
+  /** Trạng thái quy trình duyệt — chỉ có ở API "hồ sơ của tôi". */
+  verificationStatus?: EmployerVerificationStatus;
+}
+
+/**
+ * Hồ sơ nhà tuyển dụng — dành cho màn hình duyệt của quản trị viên.
+ *
+ * <p>Mirror `AdminEmployerResponse` (backend).
+ */
+export interface AdminEmployer extends EmployerProfile {
+  /** Màu nền avatar dạng token-safe (dùng class, không dùng hex thẳng) */
+  logoVariant: EmployerSummary["logoVariant"];
+  /** Thời điểm quản trị viên duyệt (ISO-8601). */
+  verifiedAt: string | null;
+  /** Tên quản trị viên đã duyệt. */
+  verifiedByName: string | null;
 }
 
 // ============================================
@@ -675,4 +720,5 @@ export const NOTIFICATION_TYPE_LABELS: Record<NotificationType, string> = {
   JOB: "Tin tuyển dụng",
   REVIEW: "Đánh giá",
   SYSTEM: "Hệ thống",
+  EMPLOYER_VERIFICATION: "Xác minh doanh nghiệp",
 };

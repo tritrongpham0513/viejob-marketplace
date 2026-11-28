@@ -7,7 +7,7 @@ import com.uniwork.dto.request.UpdateEmployerProfileRequest;
 import com.uniwork.dto.request.UpdateJobStatusRequest;
 import com.uniwork.dto.response.ApiResponse;
 import com.uniwork.dto.response.ApplicationResponse;
-import com.uniwork.dto.response.EmployerProfileResponse;
+import com.uniwork.dto.response.EmployerOwnProfileResponse;
 import com.uniwork.dto.response.JobResponse;
 import com.uniwork.dto.response.ReviewResponse;
 import com.uniwork.dto.response.WorkHistoryResponse;
@@ -190,7 +190,7 @@ public class EmployerController {
 
     @GetMapping("/profile")
     @Operation(summary = "Lấy hồ sơ nhà tuyển dụng của tôi")
-    public ResponseEntity<ApiResponse<EmployerProfileResponse>> getProfile(@CurrentUser User user) {
+    public ResponseEntity<ApiResponse<EmployerOwnProfileResponse>> getProfile(@CurrentUser User user) {
         return ResponseEntity.ok(ApiResponse.success(
                 "Lấy hồ sơ nhà tuyển dụng thành công",
                 profileService.getEmployerProfile(user.getId())));
@@ -198,7 +198,7 @@ public class EmployerController {
 
     @PutMapping("/profile")
     @Operation(summary = "Cập nhật hồ sơ nhà tuyển dụng")
-    public ResponseEntity<ApiResponse<EmployerProfileResponse>> updateProfile(
+    public ResponseEntity<ApiResponse<EmployerOwnProfileResponse>> updateProfile(
             @RequestBody UpdateEmployerProfileRequest request,
             @CurrentUser User user) {
 

@@ -38,6 +38,11 @@ const RELATED_KEYS_BY_TYPE: Record<
    * (vì `avgRating` / `ratingCount` được tính lại ở tầng service).
    */
   REVIEW: [REVIEW_KEYS.all, PROFILE_KEYS.all],
+  /**
+   * Xác minh hồ sơ NTD đổi trạng thái -> hồ sơ của NTD đổi (banner trạng
+   * thái) và danh sách hồ sơ của quản trị viên đổi.
+   */
+  EMPLOYER_VERIFICATION: [PROFILE_KEYS.employer(), ADMIN_KEYS.all],
 };
 
 /**

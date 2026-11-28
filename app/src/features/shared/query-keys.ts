@@ -155,6 +155,16 @@ export const ADMIN_KEYS = {
   /** Điểm uy tín nhà tuyển dụng — để quản trị viên cân nhắc khi duyệt tin. */
   employerTrust: (id: string) =>
     [...ADMIN_KEYS.all, "employer-trust", id] as const,
+  /**
+   * Danh sách hồ sơ nhà tuyển dụng trong màn hình duyệt (ADR 0007).
+   *
+   * @param status `PENDING | APPROVED | REJECTED | UNSUBMITTED | ALL`
+   */
+  employers: (status?: string, keyword?: string) =>
+    [...ADMIN_KEYS.all, "employers", status ?? "ALL", keyword ?? ""] as const,
+  /** Chi tiết 1 hồ sơ nhà tuyển dụng. */
+  employerDetail: (id: number) =>
+    [...ADMIN_KEYS.all, "employer-detail", id] as const,
 };
 
 // ============================================

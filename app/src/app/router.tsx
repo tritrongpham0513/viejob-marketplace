@@ -33,6 +33,8 @@ import AdminJobsPage from "@/pages/admin/jobs";
 import AdminCategoriesPage from "@/pages/admin/categories";
 import AdminUsersPage from "@/pages/admin/users";
 import AdminReviewsPage from "@/pages/admin/reviews";
+import AdminEmployersPage from "@/pages/admin/employers";
+import AdminEmployerDetailPage from "@/pages/admin/employers/detail";
 import NotFoundPage from "@/pages/not-found";
 import { createBrowserRouter } from "react-router";
 
@@ -207,6 +209,14 @@ export const router = createBrowserRouter([
       {
         path: PATHS.ADMIN.REVIEWS,
         element: <AdminReviewsPage />,
+      },
+      {
+        path: PATHS.ADMIN.EMPLOYERS,
+        element: <AdminEmployersPage />,
+      },
+      {
+        path: PATHS.ADMIN.EMPLOYER_DETAIL(),
+        element: <AdminEmployerDetailPage />,
       },
     ],
   },

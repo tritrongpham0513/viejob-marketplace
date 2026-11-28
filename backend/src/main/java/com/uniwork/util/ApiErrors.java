@@ -36,6 +36,16 @@ public final class ApiErrors {
         return new AppException(message, HttpStatus.FORBIDDEN, "FORBIDDEN");
     }
 
+    /**
+     * 403 — đã đăng nhập nhưng không đủ quyền, có mã lỗi riêng.
+     *
+     * <p>Mã lỗi riêng để frontend hiển thị hướng dẫn cụ thể thay vì thông
+     * báo lỗi chung — ví dụ {@code EMPLOYER_NOT_VERIFIED}.
+     */
+    public static AppException forbidden(String message, String code) {
+        return new AppException(message, HttpStatus.FORBIDDEN, code);
+    }
+
     /** 404 — không tìm thấy dữ liệu. */
     public static AppException notFound(String message) {
         return new AppException(message, HttpStatus.NOT_FOUND, "NOT_FOUND");

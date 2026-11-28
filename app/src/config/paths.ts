@@ -54,6 +54,10 @@ export const PATHS = {
     CATEGORIES: "/admin/categories",
     USERS: "/admin/users",
     REVIEWS: "/admin/reviews",
+    /** Màn hình duyệt hồ sơ nhà tuyển dụng (ADR 0007) */
+    EMPLOYERS: "/admin/employers",
+    /** Chi tiết hồ sơ nhà tuyển dụng — `id` là `users.id` */
+    EMPLOYER_DETAIL: (id: string | number = ":id") => `/admin/employers/${id}`,
   },
 
   NOTIFICATIONS: "/notifications",

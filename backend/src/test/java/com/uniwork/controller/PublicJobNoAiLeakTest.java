@@ -142,7 +142,7 @@ class PublicJobNoAiLeakTest {
                         new PublicJobController(jobService),
                         new EmployerController(jobService, null, profileService, null, null),
                         new PublicMasterDataController(null, profileService),
-                        new AdminController(null, jobService, null, null, null))
+                        new AdminController(null, null, jobService, null, null, null))
                 .setCustomArgumentResolvers(new CurrentUserArgumentResolver())
                 .build();
     }

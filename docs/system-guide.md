@@ -72,7 +72,29 @@ DRAFT → PENDING_REVIEW → OPEN → IN_PROGRESS → FILLED → COMPLETED
 - **Địa điểm làm việc (Cập nhật hành chính 2025)**:
   - Theo Quyết định 19/2025/QĐ-TTg, cấp **Quận/Huyện** đã bỏ từ 01/07/2025. Form và nghiệp vụ sử dụng **Tỉnh/Thành phố** + **Xã/Phường/Đặc khu** (lưu bằng mã đơn vị hành chính 5 chữ số để ổn định khi sáp nhập). Khi chọn xã/phường, backend tự đồng bộ tỉnh theo xã/phường đó.
 
-### 3.2. Xếp hạng lương (Salary Benchmark)
+### 3.2. Luồng duyệt 2 tầng: hồ sơ doanh nghiệp + tin tuyển dụng
+
+Hệ thống có **hai quy trình duyệt độc lập**, chạy theo thứ tự:
+
+```text
+Tầng 1 — Hồ sơ nhà tuyển dụng (ADR 0007):
+  Chưa gửi duyệt → Chờ duyệt → Bị từ chối → (sửa + lưu lại) → Chờ duyệt
+                                       ↘ Đã xác minh
+
+Tầng 2 — Tin tuyển dụng (ADR 0003):
+  DRAFT → PENDING_REVIEW → OPEN → IN_PROGRESS → FILLED → COMPLETED
+                      ↘ REJECTED
+         OPEN → CLOSED / CANCELLED
+```
+
+- **Tầng 1 đi trước**: nhà tuyển dụng phải được duyệt hồ sơ mới được đăng tin (`JobServiceImpl.create()` trả 403 với mã lỗi `EMPLOYER_NOT_VERIFIED` nếu chưa được xác minh).
+- **Tầng 2 không bỏ qua**: tin đăng **sau khi** hồ sơ được duyệt vẫn phải qua duyệt nội dung (`PENDING_REVIEW`). Quy tắc "tự mở" chỉ áp dụng cho các tin `PENDING_REVIEW` đã tồn tại tại thời điểm duyệt hồ sơ.
+- **Trạng thái hồ sơ được suy ra, không lưu thành cột enum**: `(submitted_at, is_verified, rejected_reason)`. Backend (`EmployerVerificationStatus.of()`) và Frontend (`deriveVerificationStatus()`) cùng suy ra để hiển thị giống nhau.
+- **Lưu hồ sơ = gửi duyệt**: request chỉ đổi logo (mọi trường hồ sơ khác null) là cập nhật ảnh, không kích hoạt gửi duyệt.
+- **Chỉ chặn tạo tin mới**: sửa tin, đổi trạng thái tin, xem/trả lời đơn ứng tuyển, đánh giá vẫn hoạt động bình thường khi hồ sơ bị thu hồi xác minh.
+- **Mọi thao tác duyệt / từ chối / thu hồi đều ghi `audit_logs`** (actor, action, old/new data) để truy được khi nhà tuyển dụng khiếu nại.
+
+### 3.3. Xếp hạng lương (Salary Benchmark)
 
 - Để so sánh các tin có đơn vị trả lương khác nhau (`HOURLY`, `DAILY`, `WEEKLY`, `MONTHLY`), cả Backend (`SalaryUnits.java`) và Frontend (`salary.ts`) dùng **một bảng quy đổi duy nhất**:
   - `HOURLY` ÷ 1 | `DAILY` ÷ 8 | `WEEKLY` ÷ 40 | `MONTHLY` ÷ 160.
@@ -82,7 +104,7 @@ DRAFT → PENDING_REVIEW → OPEN → IN_PROGRESS → FILLED → COMPLETED
   - Quy đổi vị trí mức lương trong dải `[minHourly, maxHourly]` rồi đảo ngược: `percentile = Math.round((1 - ratio) * 100)` (lương càng cao thì con số `Top X%` càng nhỏ, ví dụ `Top 5%`).
   - Phân loại `ABOVE` / `AVERAGE` / `BELOW` dựa trên ngưỡng chênh lệch **±5%** so với `avgHourly`.
 
-### 3.3. Vòng đời Đơn ứng tuyển & Tự động hóa (`ApplicationServiceImpl` & `WorkHistoryServiceImpl`)
+### 3.4. Vòng đời Đơn ứng tuyển & Tự động hóa (`ApplicationServiceImpl` & `WorkHistoryServiceImpl`)
 
 ```text
 PENDING → SHORTLISTED → ACCEPTED → COMPLETED
@@ -103,7 +125,7 @@ PENDING → SHORTLISTED → ACCEPTED → COMPLETED
   - Dữ liệu được **snapshot** tại thời điểm hoàn thành (tên công việc, tên công ty, vị trí, mức lương) để sau này tin tuyển dụng có bị sửa hay xóa thì lịch sử làm việc của sinh viên vẫn giữ nguyên sự thật.
   - Mốc bắt đầu (`startedAt`) được tra tự động từ thời điểm đơn chuyển sang `ACCEPTED` trong bảng `application_status_history`.
 
-### 3.4. Đánh giá hai chiều & Điểm uy tín (`ReviewServiceImpl`)
+### 3.5. Đánh giá hai chiều & Điểm uy tín (`ReviewServiceImpl`)
 
 - **Điều kiện đánh giá**: Chỉ cho phép khi đơn ứng tuyển đã `COMPLETED`, và mỗi bên chỉ được đánh giá 1 lần cho 1 đơn (`existsByApplicationIdAndReviewerId`).
 - **Phản hồi hai chiều**: Người bị đánh giá trả lời vào ô `reply`, và người viết đánh giá có thể phản hồi lại vào ô `reviewerReply`.

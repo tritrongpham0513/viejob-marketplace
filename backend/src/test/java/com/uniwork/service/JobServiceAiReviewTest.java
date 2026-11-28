@@ -124,6 +124,8 @@ class JobServiceAiReviewTest {
         employer = EmployerProfile.builder()
                 .userId(EMPLOYER_USER_ID)
                 .displayName("Quán Cà Phê Xinh")
+                // Hồ sơ đã duyệt — các test ở đây tập trung vào kiểm duyệt AI.
+                .isVerified(true)
                 .user(User.builder().id(EMPLOYER_USER_ID).email("employer@uniwork.vn").build())
                 .build();
 
